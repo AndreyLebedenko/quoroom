@@ -30,11 +30,14 @@ class TrayLauncherTests(unittest.TestCase):
             source = ""
         cls.lines = executable_lines(source)
 
+    def start_indexes(self):
+        return [
+            i for i, x in enumerate(self.lines) if x.casefold().startswith("start ")
+        ]
+
     def start_index(self):
-        return next(
-            (i for i, x in enumerate(self.lines) if x.casefold().startswith("start ")),
-            None,
-        )
+        indexes = self.start_indexes()
+        return indexes[0] if len(indexes) == 1 else None
 
     def start_tokens(self):
         index = self.start_index()
@@ -54,6 +57,9 @@ class TrayLauncherTests(unittest.TestCase):
 
     def test_the_launcher_runs_the_tray_module_with_the_shortcut_arguments(self):
         self.assertEqual(settings.AUTOSTART_ARGUMENTS.split(), self.start_tokens()[3:])
+
+    def test_the_launcher_starts_exactly_one_program(self):
+        self.assertEqual(1, len(self.start_indexes()), self.lines)
 
     def test_the_launcher_starts_the_interpreter_it_resolved_without_waiting(self):
         self.assertEqual(["start", '""', '"%PYTHONW%"'], self.start_tokens()[:3])
