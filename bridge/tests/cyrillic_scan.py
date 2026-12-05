@@ -11,6 +11,7 @@ from pathlib import Path
 
 CYRILLIC = re.compile("[Ѐ-ԯ]")
 CODE_SUFFIXES = (".py", ".js", ".mjs", ".cjs")
+IMAGE_SUFFIXES = (".ico", ".png")
 PYTHON_SUFFIX = ".py"
 SNIPPET_WIDTH = 60
 
@@ -80,7 +81,7 @@ def tracked_files(root: Path) -> list[str]:
 
 def read_text(root: Path, tracked: str) -> str | None:
     path = root / tracked
-    if not path.is_file():
+    if not path.is_file() or path.suffix in IMAGE_SUFFIXES:
         return None
     return path.read_text(encoding="utf-8-sig")
 

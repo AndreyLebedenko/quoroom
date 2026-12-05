@@ -11,12 +11,14 @@ from quoroomtray.autostart import Shortcut
 from quoroomtray.shortcut_writer import (
     LINK_ARGUMENTS,
     LINK_DESCRIPTION,
+    LINK_ICON,
     LINK_PATH,
     LINK_TARGET,
     LINK_WORKING_DIRECTORY,
     ShortcutWriteError,
     shortcut_environment,
     write_shortcut_with_powershell,
+    WRITE_SHORTCUT_SCRIPT,
 )
 
 SHORTCUT = Shortcut(
@@ -25,6 +27,7 @@ SHORTCUT = Shortcut(
     "-m quoroomtray",
     Path("C:/Project/bridge"),
     "Quoroom tray launcher",
+    Path("C:/Project/bridge/quoroomtray/art/Quoroom.ico"),
 )
 
 
@@ -53,6 +56,12 @@ class ShortcutEnvironmentTests(unittest.TestCase):
             str(SHORTCUT.working_directory), environment[LINK_WORKING_DIRECTORY]
         )
         self.assertEqual("Quoroom tray launcher", environment[LINK_DESCRIPTION])
+        self.assertEqual(str(SHORTCUT.icon), environment[LINK_ICON])
+
+    def test_the_script_tells_the_shortcut_where_its_icon_is(self):
+        self.assertIn(
+            "$link.IconLocation = $env:QUOROOM_LINK_ICON;", WRITE_SHORTCUT_SCRIPT
+        )
 
 
 class PowerShellWriterTests(unittest.TestCase):
@@ -93,7 +102,8 @@ class RealShortcutTests(unittest.TestCase):
         script = (
             "$link = (New-Object -ComObject WScript.Shell).CreateShortcut("
             "$env:READ_BACK_PATH); "
-            "$link.TargetPath; $link.Arguments; $link.WorkingDirectory"
+            "$link.TargetPath; $link.Arguments; $link.WorkingDirectory;"
+            " $link.IconLocation"
         )
         completed = subprocess.run(
             ["powershell.exe", "-NoProfile", "-Command", script],
@@ -111,13 +121,19 @@ class RealShortcutTests(unittest.TestCase):
                 "-m quoroomtray",
                 Path(directory),
                 "Quoroom tray launcher",
+                Path(directory) / "Quoroom.ico",
             )
 
             write_shortcut_with_powershell(shortcut)
 
             self.assertTrue(shortcut.path.is_file())
             self.assertEqual(
-                [str(shortcut.target), "-m quoroomtray", str(Path(directory))],
+                [
+                    str(shortcut.target),
+                    "-m quoroomtray",
+                    str(Path(directory)),
+                    f"{shortcut.icon},0",
+                ],
                 self.read_back(shortcut.path),
             )
 

@@ -42,6 +42,7 @@ class AutostartTests(unittest.TestCase):
             "-m quoroomtray",
             Path(directory.name) / "bridge",
             "Quoroom tray launcher",
+            Path(directory.name) / "Quoroom.ico",
         )
         self.autostart = Autostart(self.shortcut, self.writer)
 
@@ -142,6 +143,13 @@ class StandShortcutTests(unittest.TestCase):
 
     def test_the_file_is_a_lnk_named_for_the_tray(self):
         self.assertEqual("Quoroom Tray.lnk", self.shortcut.path.name)
+
+    def test_its_icon_is_a_file_of_the_package(self):
+        self.assertEqual(
+            settings.BRIDGE_DIR / "quoroomtray" / "art" / "Quoroom.ico",
+            self.shortcut.icon,
+        )
+        self.assertTrue(self.shortcut.icon.is_file())
 
 
 if __name__ == "__main__":

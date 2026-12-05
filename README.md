@@ -245,7 +245,13 @@ To start the tray with Windows, from `bridge/`:
 ```
 
 The first command puts a shortcut `Quoroom Tray.lnk` into your Startup folder
-(`shell:startup`); the second removes it. The tray applies one rule, whenever
+(`shell:startup`); the second removes it. The shortcut carries the Quoroom
+icon; the source images are in `bridge/quoroomtray/art/`, and `Quoroom.ico`
+there is assembled from them. To start the tray by hand, double-click
+`bridge/start_tray.bat`. It only starts the tray: when the tray already runs, a
+second copy does not open. To keep it on the Desktop, put a shortcut to the
+file there, not a copy, because the file finds the project environment next to
+itself. The tray applies one rule, whenever
 it starts (at login or by hand; it cannot tell the two apart), and only within
 its first 5 minutes. After a reboot the tray usually starts before Docker
 Desktop has brought the containers back, so grey polls keep the rule waiting.

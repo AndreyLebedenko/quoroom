@@ -70,6 +70,7 @@ class AutostartCommandTests(unittest.TestCase):
             "-m quoroomtray",
             root,
             "Quoroom tray launcher",
+            root / "Quoroom.ico",
         )
         self.echoed: list[str] = []
 

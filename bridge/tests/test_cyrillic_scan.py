@@ -274,6 +274,17 @@ class ScanOnATemporaryTreeTests(unittest.TestCase):
         problems = findings(self.tree.root, ["bridge/latin.py"], self.policy)
         self.assertEqual(["bridge/latin.py: not valid UTF-8"], problems)
 
+    def test_an_image_is_not_read_as_text(self):
+        (self.tree.root / "bridge").mkdir()
+        for name in ("icon.ico", "logo.png"):
+            (self.tree.root / "bridge" / name).write_bytes(b"\x00\x00\x01\x00\xff")
+        self.assertEqual(
+            [],
+            findings(
+                self.tree.root, ["bridge/icon.ico", "bridge/logo.png"], self.policy
+            ),
+        )
+
     def test_a_listed_but_deleted_file_is_skipped(self):
         self.assertEqual([], findings(self.tree.root, ["bridge/gone.py"], self.policy))
 
