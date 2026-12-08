@@ -1,6 +1,10 @@
 # Task: start the tray from the Start menu
 
-Status: Open
+Status: Completed 2026-12-08. Implemented in `c1624cc`, reviewed by
+opencode in three rounds (accept, no blocking findings; one accepted
+residual: a signal raised while one tray exits and the next starts within
+the same 0.75 s may be lost, costing only the notice). Manual handoff run
+and accepted by the owner on 2026-12-08, recorded in `VERIFICATION.md`.
 Story: story-tray-start-menu.md
 
 ## Summary
