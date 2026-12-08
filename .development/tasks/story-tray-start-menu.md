@@ -140,13 +140,17 @@ state colours - without redrawing the logo. This story uses it as is.
 1. `task-tray-07-start-menu-shortcut.md` - the shortcut, its install and
    remove commands (Q1), the "already running" notification (Q2), READMEs,
    manual handoff.
-2. `task-tray-08-process-icon.md` - the Quoroom icon on the tray's window
-   so Task Manager's Processes tab shows it (Q4); a live check first; the
-   Startup apps limitation in `docs/VERIFICATION.md` and the READMEs.
-   Independent of task 07.
+2. `task-tray-08-process-icon.md` - not needed, no card written (owner,
+   2026-12-08: "do not fix what is not broken"). With task 07 in place the
+   Processes tab already shows the running tray as its own row "Quoroom"
+   with the Quoroom icon, apart from the Jarvis and other Python rows
+   (`docs/VERIFICATION.md`, 2026-12-08). Why Windows shows it so was not
+   investigated. The README hint on which Startup apps entry is Quoroom's,
+   planned here, moves to task 09.
 3. `task-tray-09-drop-start-tray-bat.md` - after task 07 passes its live
    check: remove `bridge/start_tray.bat`, its test, and the README and
-   handoff lines that mention it (Q3).
+   handoff lines that mention it (Q3); the READMEs tell which Startup apps
+   entry is Quoroom's (moved from task 08).
 
 ## Acceptance criteria
 
@@ -164,11 +168,12 @@ state colours - without redrawing the logo. This story uses it as is.
       by a test.
 - [ ] `bridge/start_tray.bat` is gone only after the criteria above passed
       live (task 09).
-- [ ] On Task Manager's Processes tab the running tray shows the Quoroom
+- [x] On Task Manager's Processes tab the running tray shows the Quoroom
       icon, distinct from another venv Python process such as Jarvis
-      (task 08, screenshot in the handoff).
+      (observed without task 08 on 2026-12-08, owner's screenshot; task 08
+      dropped).
 - [ ] The Startup apps limitation is recorded in `docs/VERIFICATION.md`,
-      and the READMEs tell which Startup entry is Quoroom's (task 08).
+      and the READMEs tell which Startup entry is Quoroom's (task 09).
 - [ ] The Start menu and autostart shortcuts point at the same interpreter,
       arguments and working directory - pinned by a test, so one cannot drift
       from the other.
