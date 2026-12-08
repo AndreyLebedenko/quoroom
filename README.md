@@ -262,24 +262,24 @@ To start the tray with Windows, from `bridge/`:
 The first command puts a shortcut `Quoroom Tray.lnk` into your Startup folder
 (`shell:startup`); the second removes it. The shortcut carries the Quoroom
 icon; the source images are in `bridge/quoroomtray/art/`, and `Quoroom.ico`
-there is assembled from them. To start the tray by hand, double-click
-`bridge/start_tray.bat`. It only starts the tray: when the tray already runs, a
-second copy does not open. To keep it on the Desktop, put a shortcut to the
-file there, not a copy, because the file finds the project environment next to
-itself. The tray applies one rule, whenever
-it starts (at login or by hand; it cannot tell the two apart), and only within
-its first 5 minutes. After a reboot the tray usually starts before Docker
-Desktop has brought the containers back, so grey polls keep the rule waiting.
-When port 443 answers but the broker does not on two polls in a row (the
-containers came back by themselves after Windows shut down without
-`stop.ps1`), the tray runs `start.ps1` once, which only adds the broker, and
-the rule is spent. A stand stopped on purpose stays grey and nothing starts.
-Anything else disarms the rule without acting: a running stand, a broker
-without the stack, a Start or Stop you pressed, or the end of the 5 minutes. A
-half-state seen on one poll only, such as the moment a `start.ps1` you ran by
-hand passes through it, does nothing. The rule never fires twice per tray
-start: a broker you stop or that crashes later shows a red icon and is not
-restarted silently.
+there is assembled from them. To switch autostart off without removing it, set
+the entry to Disabled in Startup apps (Task Manager or Settings). There the
+entry is named `pythonw`; in Task Manager it may sit in a group "pythonw (N)"
+with other `pythonw` programs. Quoroom's entry is the one whose "Open file
+location" leads to `bridge\.venv\Scripts\` of this checkout. The tray applies
+one rule, whenever it starts (at login or by hand; it cannot tell the two
+apart), and only within its first 5 minutes. After a reboot the tray usually
+starts before Docker Desktop has brought the containers back, so grey polls
+keep the rule waiting. When port 443 answers but the broker does not on two
+polls in a row (the containers came back by themselves after Windows shut down
+without `stop.ps1`), the tray runs `start.ps1` once, which only adds the
+broker, and the rule is spent. A stand stopped on purpose stays grey and
+nothing starts. Anything else disarms the rule without acting: a running
+stand, a broker without the stack, a Start or Stop you pressed, or the end of
+the 5 minutes. A half-state seen on one poll only, such as the moment a
+`start.ps1` you ran by hand passes through it, does nothing. The rule never
+fires twice per tray start: a broker you stop or that crashes later shows a red
+icon and is not restarted silently.
 
 `start.ps1` itself now starts Docker Desktop when the Docker daemon does not
 answer and waits for it (up to 180 seconds), so a Start from a grey icon works
