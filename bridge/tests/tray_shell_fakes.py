@@ -56,9 +56,11 @@ class FakeView:
 class FakeClaim:
     def __init__(self):
         self.closed = False
+        self.events: list[str] = []
 
     def close(self) -> None:
         self.closed = True
+        self.events.append("release")
 
 
 def default_entry(snapshot: TraySnapshot) -> TrayEntry:
@@ -71,3 +73,59 @@ def visible_entries(snapshot: TraySnapshot) -> list[TrayEntry]:
 
 def entry_with_text(snapshot: TraySnapshot, text: str) -> TrayEntry:
     return next(entry for entry in snapshot.entries if entry.text == text)
+
+
+MOST_WAITS_BEFORE_A_HANG = 100_000
+
+
+class FakeListener:
+    def __init__(self, signals: list[bool] | None = None):
+        self.signals = list(signals or [])
+        self.waits: list[float] = []
+        self.closed = False
+        self.close_calls = 0
+        self.events: list[str] = []
+        self.wait_failure: Exception | None = None
+        self.close_failure: Exception | None = None
+        self.on_wait: Callable[[int], None] | None = None
+
+    def wait(self, seconds: float) -> bool:
+        self.waits.append(seconds)
+        if len(self.waits) > MOST_WAITS_BEFORE_A_HANG:
+            raise AssertionError("the watch never stopped")
+        if self.on_wait is not None:
+            self.on_wait(len(self.waits))
+        if self.wait_failure is not None:
+            raise self.wait_failure
+        return self.signals.pop(0) if self.signals else False
+
+    def close(self) -> None:
+        self.closed = True
+        self.close_calls += 1
+        self.events.append("close")
+        if self.close_failure is not None:
+            raise self.close_failure
+
+
+class FakeLine:
+    def __init__(self, listener: FakeListener | None = None):
+        self.listener = listener or FakeListener()
+        self.listen_failure: Exception | None = None
+        self.announce_failure: Exception | None = None
+        self.listened = 0
+        self.announced = 0
+        self.events: list[str] = []
+        self.listener.events = self.events
+
+    def listen(self) -> FakeListener:
+        self.listened += 1
+        self.events.append("listen")
+        if self.listen_failure is not None:
+            raise self.listen_failure
+        return self.listener
+
+    def announce(self) -> None:
+        self.announced += 1
+        self.events.append("announce")
+        if self.announce_failure is not None:
+            raise self.announce_failure

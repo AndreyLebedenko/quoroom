@@ -2,7 +2,7 @@ import os
 import subprocess
 from collections.abc import Callable, Mapping
 
-from .autostart import Shortcut
+from .shortcuts import Shortcut
 from .process import CREATE_NO_WINDOW, console_encoding
 
 LINK_PATH = "QUOROOM_LINK_PATH"

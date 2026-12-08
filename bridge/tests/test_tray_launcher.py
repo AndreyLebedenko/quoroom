@@ -3,7 +3,7 @@
 import re
 import unittest
 
-from quoroomtray import autostart, settings
+from quoroomtray import settings, shortcuts
 
 LAUNCHER = settings.BRIDGE_DIR / "start_tray.bat"
 COMMENT_LINE = re.compile(r"^@?(rem(\s|$)|::)", re.IGNORECASE)
@@ -75,7 +75,7 @@ class TrayLauncherTests(unittest.TestCase):
     def test_the_launcher_folder_is_the_working_directory_of_the_autostart_shortcut(
         self,
     ):
-        shortcut = autostart.stand_shortcut({"APPDATA": "unused"})
+        shortcut = shortcuts.autostart_shortcut({"APPDATA": "unused"})
 
         self.assertEqual(shortcut.working_directory, LAUNCHER.parent)
 

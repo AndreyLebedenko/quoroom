@@ -1,10 +1,12 @@
 """Task tray-03: the start-up sequence and the single-instance guard."""
 
+import threading
 import unittest
 
 from quoroomtray import settings
 from quoroomtray.app import TraySeams, run_tray
 from quoroomtray.process import ScriptOutcome
+from quoroomtray.second_copy import SecondCopyLine, SecondCopyWatch
 from quoroomtray.texts import TrayTexts
 from tests.tray_fakes import (
     GREEN_PROBES,
@@ -14,15 +16,24 @@ from tests.tray_fakes import (
     ManualSpawn,
     ScriptedLauncher,
 )
-from tests.tray_shell_fakes import FakeClaim, FakeView, entry_with_text
+from tests.tray_shell_fakes import (
+    FakeClaim,
+    FakeLine,
+    FakeView,
+    entry_with_text,
+)
 
 TEXTS = TrayTexts("en")
 POLL_SECONDS = 5.0
 
 
 class Start:
-    def __init__(self, claim=None, view=None, probes=GREEN_PROBES):
+    def __init__(self, claim=None, view=None, probes=GREEN_PROBES, line=None):
         self.claim = claim
+        self.claim_failure = None
+        self.line = line or FakeLine()
+        if claim is not None:
+            claim.events = self.line.events
         self.view = view or FakeView()
         self.probes = probes if isinstance(probes, list) else [probes]
         self.launcher = ScriptedLauncher(ScriptOutcome(0, "Done."))
@@ -50,12 +61,33 @@ class Start:
             raise RuntimeError("clock blew up")
         return self.observations * POLL_SECONDS
 
+    def run_pending_work_except_the_watch(self):
+        for _ in range(2):
+            work_items = [
+                work for work in self.spawn.pending if not self.is_the_watch(work)
+            ]
+            for work in work_items:
+                self.spawn.pending.remove(work)
+                work()
+
+    @staticmethod
+    def is_the_watch(work):
+        owner = getattr(getattr(work, "func", None), "__self__", None)
+        return isinstance(owner, SecondCopyWatch)
+
     def press_exit(self):
         entry_with_text(self.view.first, TEXTS.text("tray.exit")).on_select()
 
+    def claim_instance(self):
+        self.line.events.append("claim")
+        if self.claim_failure is not None:
+            raise self.claim_failure
+        return self.claim
+
     def run(self):
         return run_tray(
-            lambda: self.claim,
+            self.claim_instance,
+            SecondCopyLine(self.line.listen, self.line.announce),
             self.build_view,
             self.observe,
             TEXTS,
@@ -126,18 +158,25 @@ class StartUpSequenceTests(unittest.TestCase):
 
         self.assertEqual(1, start.observations)
 
-    def test_the_poll_loop_is_started_only_when_the_icon_is_ready(self):
+    def test_the_poll_loop_and_the_watch_are_started_only_when_the_icon_is_ready(self):
         pending_when_ready = []
+        pending_when_built = []
         start = Start(
             claim=FakeClaim(),
             view=FakeView(
                 lambda view: pending_when_ready.append(len(start.spawn.pending))
             ),
         )
+        build_view = start.build_view
+        start.build_view = lambda: (
+            pending_when_built.append(len(start.spawn.pending)),
+            build_view(),
+        )[1]
 
         start.run()
 
-        self.assertEqual([1], pending_when_ready)
+        self.assertEqual([0], pending_when_built)
+        self.assertEqual([2], pending_when_ready)
 
     def test_exit_from_the_menu_stops_the_icon_and_ends_the_queued_poll_loop(self):
         def choose_exit(view):
@@ -153,6 +192,273 @@ class StartUpSequenceTests(unittest.TestCase):
         self.assertEqual([], start.view.shown)
 
 
+class SecondCopyTests(unittest.TestCase):
+    def test_a_second_copy_signals_the_running_tray_exactly_once(self):
+        start = Start(claim=None)
+
+        start.run()
+
+        self.assertEqual(1, start.line.announced)
+
+    def test_a_second_copy_closes_its_own_listener_before_it_signals(self):
+        start = Start(claim=None)
+
+        start.run()
+
+        self.assertEqual(["listen", "claim", "close", "announce"], start.line.events)
+        self.assertEqual(1, start.line.listener.close_calls)
+
+    def test_a_second_copy_whose_claim_fails_closes_its_listener_and_raises(self):
+        start = Start(claim=None)
+        start.claim_failure = OSError("no mutex")
+
+        with self.assertRaises(OSError):
+            start.run()
+
+        self.assertEqual(1, start.line.listener.close_calls)
+        self.assertEqual(0, start.line.announced)
+
+    def test_the_event_is_opened_before_the_mutex_is_claimed(self):
+        start = Start(claim=FakeClaim())
+
+        start.run()
+
+        self.assertEqual(["listen", "claim"], start.line.events[:2])
+
+    def test_a_second_copy_whose_signal_fails_still_exits_with_zero(self):
+        start = Start(claim=None)
+        start.line.announce_failure = OSError("access denied")
+
+        exit_code = start.run()
+
+        self.assertEqual(0, exit_code)
+        self.assertEqual(["access denied"], [str(f) for f in start.failures])
+
+    def test_the_first_copy_never_signals(self):
+        start = Start(claim=FakeClaim())
+
+        start.run()
+
+        self.assertEqual(0, start.line.announced)
+
+    def test_the_first_copy_listens_before_the_icon_is_built(self):
+        start = Start(claim=FakeClaim())
+        build_view = start.build_view
+        start.build_view = lambda: (
+            start.line.events.append("build_view"),
+            build_view(),
+        )[1]
+
+        start.run()
+
+        self.assertEqual(["listen", "claim", "build_view"], start.line.events[:3])
+
+    def test_the_first_copy_listens_once(self):
+        start = Start(claim=FakeClaim())
+
+        start.run()
+
+        self.assertEqual(1, start.line.listened)
+
+    def test_the_listener_is_closed_exactly_once_and_before_the_claim_is_released(
+        self,
+    ):
+        start = Start(claim=FakeClaim())
+
+        start.run()
+
+        self.assertEqual(1, start.line.listener.close_calls)
+        self.assertEqual(["close", "release"], start.line.events[-2:])
+
+    def test_a_running_watcher_is_finished_and_its_listener_closed_before_release(
+        self,
+    ):
+        start = Start(claim=FakeClaim())
+
+        self.run_with_signals(start, [True])
+
+        self.assertEqual(1, start.line.listener.close_calls)
+        self.assertEqual(["close", "release"], start.line.events[-2:])
+
+    def test_a_watcher_that_does_not_return_in_time_is_left_to_close_after_the_release(
+        self,
+    ):
+        start = Start(claim=FakeClaim())
+        listener = start.line.listener
+        entered = threading.Event()
+        unblocked = threading.Event()
+        threads = []
+
+        def block_the_first_wait(waits):
+            if waits == 1:
+                entered.set()
+                unblocked.wait(5)
+
+        listener.on_wait = block_the_first_wait
+
+        def while_running(view):
+            thread = threading.Thread(target=start.spawn.pending[1])
+            thread.start()
+            threads.append(thread)
+            self.assertTrue(entered.wait(5))
+            start.press_exit()
+
+        start.view.while_running = while_running
+
+        start.run()
+
+        self.assertEqual("release", start.line.events[-1])
+        self.assertEqual(0, listener.close_calls)
+        unblocked.set()
+        threads[0].join(5)
+        self.assertFalse(threads[0].is_alive())
+        self.assertEqual(1, listener.close_calls)
+        self.assertEqual(["release", "close"], start.line.events[-2:])
+
+    def test_a_view_that_cannot_be_built_closes_the_listener_and_the_claim(self):
+        claim = FakeClaim()
+        start = Start(claim=claim)
+
+        def broken():
+            raise RuntimeError("no icon")
+
+        start.build_view = broken
+
+        with self.assertRaises(RuntimeError):
+            start.run()
+
+        self.assertEqual(1, start.line.listener.close_calls)
+        self.assertEqual(["close", "release"], start.line.events[-2:])
+
+    def run_with_signals(self, start, signals):
+        listener = start.line.listener
+        listener.signals = list(signals)
+        consumed = threading.Event()
+        listener.on_wait = lambda waits: (
+            consumed.set() if waits > len(signals) else None
+        )
+        threads = []
+
+        def while_running(view):
+            thread = threading.Thread(target=start.spawn.pending[1])
+            thread.start()
+            threads.append(thread)
+            self.assertTrue(consumed.wait(5))
+            start.press_exit()
+
+        start.view.while_running = while_running
+        start.run()
+        threads[0].join(5)
+        self.assertFalse(threads[0].is_alive())
+
+    def test_a_signal_makes_the_running_icon_show_the_already_running_notice(self):
+        start = Start(claim=FakeClaim())
+
+        self.run_with_signals(start, [True])
+
+        self.assertEqual([TEXTS.text("tray.already_running")], start.view.notifications)
+
+    def test_every_signal_shows_the_notice_again(self):
+        start = Start(claim=FakeClaim())
+
+        self.run_with_signals(start, [True, False, True])
+
+        self.assertEqual(2, len(start.view.notifications))
+
+    def test_the_notice_is_english_and_russian(self):
+        for language, expected in (
+            ("en", "Quoroom is already running"),
+            ("ru", "Quoroom уже запущен"),
+        ):
+            with self.subTest(language=language):
+                self.assertEqual(
+                    expected, TrayTexts(language).text("tray.already_running")
+                )
+
+    def test_a_signal_leaves_the_state_polling_and_menu_of_the_running_tray_alone(
+        self,
+    ):
+        start = Start(claim=FakeClaim())
+
+        self.run_with_signals(start, [True, True])
+
+        self.assertEqual(1, start.observations)
+        self.assertEqual([], start.view.shown)
+        self.assertEqual([], start.launcher.scripts)
+
+    def test_a_failing_notification_is_reported_and_the_tray_keeps_running(self):
+        start = Start(claim=FakeClaim())
+
+        def refuse(text):
+            raise RuntimeError("notification refused")
+
+        start.view.notify = refuse
+
+        self.run_with_signals(start, [True])
+
+        self.assertEqual(["notification refused"], [str(f) for f in start.failures])
+        self.assertTrue(start.view.stopped)
+
+    def test_the_watch_ends_and_closes_its_listener_when_the_tray_ends(self):
+        start = Start(claim=FakeClaim())
+        start.view.while_running = lambda view: start.press_exit()
+
+        start.run()
+        start.spawn.run_all()
+
+        self.assertEqual([], start.line.listener.waits)
+        self.assertTrue(start.line.listener.closed)
+
+    def test_the_listener_is_not_closed_while_the_icon_runs(self):
+        start = Start(claim=FakeClaim())
+        closed_while_running = []
+        start.view.while_running = lambda view: closed_while_running.append(
+            start.line.listener.closed
+        )
+
+        start.run()
+
+        self.assertEqual([False], closed_while_running)
+
+    def test_a_line_that_cannot_listen_leaves_the_tray_running_and_reported(self):
+        start = Start(claim=FakeClaim())
+        start.line.listen_failure = OSError("no kernel object")
+
+        exit_code = start.run()
+
+        self.assertEqual(0, exit_code)
+        self.assertIsNotNone(start.view.first)
+        self.assertEqual(["no kernel object"], [str(f) for f in start.failures])
+        self.assertEqual(1, len(start.spawn.pending))
+
+    def test_a_watch_that_cannot_be_spawned_leaves_the_tray_running_and_reported(self):
+        start = Start(claim=FakeClaim())
+        spawned = []
+
+        def spawn(work):
+            if spawned:
+                raise RuntimeError("cannot start thread")
+            spawned.append(work)
+
+        start.spawn = spawn
+
+        exit_code = start.run()
+
+        self.assertEqual(0, exit_code)
+        self.assertEqual(["cannot start thread"], [str(f) for f in start.failures])
+        self.assertEqual(1, len(spawned))
+        self.assertEqual(1, start.line.listener.close_calls)
+
+    def test_the_claim_is_released_after_the_watch_is_stopped(self):
+        claim = FakeClaim()
+        start = Start(claim=claim)
+        start.view.while_running = lambda view: start.press_exit()
+
+        start.run()
+
+        self.assertTrue(claim.closed)
+
+
 def run_polls_until(start, last_observation):
     def work(view):
         previous = start.on_observe
@@ -164,8 +470,7 @@ def run_polls_until(start, last_observation):
                 start.press_exit()
 
         start.on_observe = on_observe
-        start.spawn.run_all()
-        start.spawn.run_all()
+        start.run_pending_work_except_the_watch()
 
     start.view.while_running = work
     return start
@@ -212,7 +517,7 @@ class LoginRuleTests(unittest.TestCase):
 
         def exit_at_once(view):
             start.press_exit()
-            start.spawn.run_all()
+            start.run_pending_work_except_the_watch()
 
         start.view.while_running = exit_at_once
 

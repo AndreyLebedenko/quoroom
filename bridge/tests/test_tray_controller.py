@@ -198,6 +198,43 @@ class LeftClickTests(unittest.TestCase):
         self.assertEqual(["no browser"], [str(failure) for failure in rig.failures])
 
 
+class AlreadyRunningNoticeTests(unittest.TestCase):
+    def test_the_notice_is_shown_from_the_running_icon(self):
+        rig = Rig(GREEN_PROBES)
+
+        rig.controller.announce_already_running()
+
+        self.assertEqual(["Quoroom is already running"], rig.view.notifications)
+
+    def test_the_notice_opens_nothing(self):
+        rig = Rig(GREEN_PROBES)
+
+        rig.controller.announce_already_running()
+
+        self.assertEqual([], rig.opened_urls)
+        self.assertEqual([], rig.opened_files)
+
+    def test_the_notice_does_not_probe_redraw_or_stop_the_tray(self):
+        rig = Rig(GREEN_PROBES)
+        rig.controller.opening_snapshot()
+
+        rig.controller.announce_already_running()
+
+        self.assertEqual([], rig.view.shown)
+        self.assertFalse(rig.view.stopped)
+        self.assertFalse(rig.signal.stopped)
+        self.assertFalse(rig.event.flag)
+
+    def test_the_notice_is_shown_whatever_colour_the_icon_has(self):
+        for probes in (GREEN_PROBES, GREY_PROBES, ONLY_STACK_PROBES):
+            with self.subTest(probes=probes):
+                rig = Rig(probes)
+
+                rig.controller.announce_already_running()
+
+                self.assertEqual(1, len(rig.view.notifications))
+
+
 class ToggleTests(unittest.TestCase):
     def test_start_on_grey_runs_start_ps1(self):
         rig = Rig(GREY_PROBES)
