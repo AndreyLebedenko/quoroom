@@ -105,6 +105,8 @@ the `sessionchat` package that participants install, so `pystray` and
 4. `task-tray-04-autostart-and-docs.md` - start with Windows, login
    behaviour per Q1, READMEs, `docs/ARCHITECTURE.md`, manual handoff in
    `docs/VERIFICATION.md`.
+5. `task-tray-05-icon-and-launcher.md` - icon of the Startup shortcut,
+   image sources in the package, `start_tray.bat`.
 
 ## Acceptance criteria
 

@@ -20,6 +20,7 @@ class Shortcut:
     arguments: str
     working_directory: Path
     description: str
+    icon: Path
 
 
 ShortcutWriter = Callable[[Shortcut], None]
@@ -36,6 +37,7 @@ def stand_shortcut(environ: Mapping[str, str]) -> Shortcut:
         settings.AUTOSTART_ARGUMENTS,
         settings.BRIDGE_DIR,
         settings.AUTOSTART_DESCRIPTION,
+        settings.AUTOSTART_ICON,
     )
 
 

@@ -10,6 +10,7 @@ LINK_TARGET = "QUOROOM_LINK_TARGET"
 LINK_ARGUMENTS = "QUOROOM_LINK_ARGUMENTS"
 LINK_WORKING_DIRECTORY = "QUOROOM_LINK_WORKING_DIRECTORY"
 LINK_DESCRIPTION = "QUOROOM_LINK_DESCRIPTION"
+LINK_ICON = "QUOROOM_LINK_ICON"
 
 WRITE_SHORTCUT_SCRIPT = (
     "$ErrorActionPreference = 'Stop'; "
@@ -18,6 +19,7 @@ WRITE_SHORTCUT_SCRIPT = (
     f"$link.Arguments = $env:{LINK_ARGUMENTS}; "
     f"$link.WorkingDirectory = $env:{LINK_WORKING_DIRECTORY}; "
     f"$link.Description = $env:{LINK_DESCRIPTION}; "
+    f"$link.IconLocation = $env:{LINK_ICON}; "
     "$link.Save()"
 )
 
@@ -34,6 +36,7 @@ def shortcut_environment(shortcut: Shortcut, base: Mapping[str, str]) -> dict[st
         LINK_ARGUMENTS: shortcut.arguments,
         LINK_WORKING_DIRECTORY: str(shortcut.working_directory),
         LINK_DESCRIPTION: shortcut.description,
+        LINK_ICON: str(shortcut.icon),
     }
 
 

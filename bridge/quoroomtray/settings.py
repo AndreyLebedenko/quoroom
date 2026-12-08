@@ -24,6 +24,7 @@ PYTHONW = BRIDGE_DIR / ".venv" / "Scripts" / "pythonw.exe"
 AUTOSTART_SHORTCUT_NAME = "Quoroom Tray.lnk"
 AUTOSTART_ARGUMENTS = "-m quoroomtray"
 AUTOSTART_DESCRIPTION = "Quoroom tray launcher"
+AUTOSTART_ICON = Path(__file__).resolve().parent / "art" / "Quoroom.ico"
 STARTUP_FOLDER_UNDER_APPDATA = Path("Microsoft/Windows/Start Menu/Programs/Startup")
 
 LOGIN_RULE_WINDOW_SECONDS = 300
