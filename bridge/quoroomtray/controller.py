@@ -66,6 +66,9 @@ class TrayController:
             self._view.show(snapshot)
             self._shown = snapshot
 
+    def announce_already_running(self) -> None:
+        self._view.notify(self._texts.text("tray.already_running"))
+
     def _click_entry(self) -> TrayEntry:
         return TrayEntry(
             "", True, guarded(self._click, self._report), default=True, visible=False

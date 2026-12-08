@@ -238,10 +238,13 @@ wait of `start.ps1`, because after a reboot the tray starts before the
 containers are back; two polls in a row keep the rule from racing a `start.ps1`
 the owner ran by hand. The decision and its reasons are in the story card
 `.development/tasks/story-tray-launcher.md`, question Q1. A second copy of the
-tray does not start (a named mutex). Failures of the tray are written to
+tray does not start (a named mutex): it sets a named event of the logon session
+and exits, and the running tray, which waits on that event in a background
+thread, shows the notification "Quoroom is already running" from its own icon.
+A signal that is missed or fails changes nothing in the running tray. Failures of the tray are written to
 `bridge/state/tray-errors.log`, size-capped with one backup; an error before
 the icon exists goes there too, and the process exits with a non-zero code.
-How to start the tray and put it in autostart is in the README, section "Start
+How to start the tray, add it to the Start menu and put it in autostart is in the README, section "Start
 and stop".
 
 ## Contracts

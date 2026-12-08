@@ -1,6 +1,7 @@
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import Protocol
 
@@ -14,6 +15,7 @@ from .observation import Observation
 from .refresh import PollLoop, RefreshSignal
 from .process import run_powershell_script
 from .runner import ScriptLauncher, ScriptRunner, ThreadSpawner, spawn_daemon_thread
+from .second_copy import SecondCopyLine, SecondCopyWatch, announce_second_copy
 from .texts import TrayTexts
 from .view import TrayView
 
@@ -36,8 +38,14 @@ class TraySeams:
     poll_interval: float = settings.POLL_INTERVAL_SECONDS
 
 
+def stop_watch(watch: SecondCopyWatch | None) -> None:
+    if watch is not None:
+        watch.stop()
+
+
 def run_tray(
     claim_instance: Callable[[], InstanceClaim | None],
+    second_copy_line: SecondCopyLine,
     build_view: Callable[[], TrayView],
     observe: Callable[[], Observation],
     texts: TrayTexts,
@@ -46,8 +54,15 @@ def run_tray(
     report: FailureReport,
     seams: TraySeams = TraySeams(),
 ) -> int:
-    claim = claim_instance()
+    watch = SecondCopyWatch.open(second_copy_line, report)
+    try:
+        claim = claim_instance()
+    except BaseException:
+        stop_watch(watch)
+        raise
     if claim is None:
+        stop_watch(watch)
+        announce_second_copy(second_copy_line, report)
         return 0
     try:
         signal = RefreshSignal()
@@ -64,7 +79,16 @@ def run_tray(
             login_observe, runner, texts, view, signal, open_url, open_file, report
         )
         loop = PollLoop(controller.refresh, signal, report, seams.poll_interval)
-        view.run(controller.opening_snapshot(), lambda: seams.spawn(loop.run))
+
+        def on_ready() -> None:
+            seams.spawn(loop.run)
+            if watch is not None:
+                guarded(seams.spawn, report)(
+                    partial(watch.run, controller.announce_already_running)
+                )
+
+        view.run(controller.opening_snapshot(), on_ready)
     finally:
+        stop_watch(watch)
         claim.close()
     return 0

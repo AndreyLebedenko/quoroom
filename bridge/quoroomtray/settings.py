@@ -25,7 +25,10 @@ AUTOSTART_SHORTCUT_NAME = "Quoroom Tray.lnk"
 AUTOSTART_ARGUMENTS = "-m quoroomtray"
 AUTOSTART_DESCRIPTION = "Quoroom tray launcher"
 AUTOSTART_ICON = Path(__file__).resolve().parent / "art" / "Quoroom.ico"
-STARTUP_FOLDER_UNDER_APPDATA = Path("Microsoft/Windows/Start Menu/Programs/Startup")
+START_MENU_FOLDER_UNDER_APPDATA = Path("Microsoft/Windows/Start Menu/Programs")
+STARTUP_FOLDER_UNDER_APPDATA = START_MENU_FOLDER_UNDER_APPDATA / "Startup"
+START_MENU_SHORTCUT_NAME = "Quoroom.lnk"
+START_MENU_DESCRIPTION = "Start the Quoroom tray"
 
 LOGIN_RULE_WINDOW_SECONDS = 300
 LOGIN_RULE_CONFIRMING_POLLS = 2

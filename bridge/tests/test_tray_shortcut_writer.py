@@ -7,7 +7,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from quoroomtray.autostart import Shortcut
+from quoroomtray.shortcuts import Shortcut
 from quoroomtray.shortcut_writer import (
     LINK_ARGUMENTS,
     LINK_DESCRIPTION,

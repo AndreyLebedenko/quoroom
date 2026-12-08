@@ -237,6 +237,21 @@ containers down, and leaves Docker Desktop running. Exit closes only the tray;
 the stand keeps running. The menu language follows `language` in
 `bridge/config.yaml`.
 
+To start the tray by hand like any other Windows program, from `bridge/`:
+
+```powershell
+.venv\Scripts\python.exe -m quoroomtray --install-start-menu
+.venv\Scripts\python.exe -m quoroomtray --remove-start-menu
+```
+
+The first command puts a shortcut `Quoroom.lnk` with the Quoroom icon into your
+Start menu (`%APPDATA%\Microsoft\Windows\Start Menu\Programs`); the second removes
+it. After the first one, press Win, type "Quoroom" and press Enter; the entry can
+also be pinned to Start or to the taskbar. It does not depend on autostart, so it
+works also when autostart is off or switched to Disabled in Startup apps. If the
+tray already runs, the second copy opens no second icon: the running tray shows a
+notification "Quoroom is already running" and carries on unchanged.
+
 To start the tray with Windows, from `bridge/`:
 
 ```powershell

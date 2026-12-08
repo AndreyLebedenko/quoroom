@@ -1,6 +1,9 @@
 from . import settings
 
 INSTANCE_MUTEX_NAME = "Local\\QuoroomTray"
+INSTANCE_EVENT_NAME = "Local\\QuoroomTrayAlreadyRunning"
+INSTANCE_WATCH_SLICE_SECONDS = 0.25
+INSTANCE_WATCH_FINISH_SLICES = 3
 ERROR_LOG = settings.BRIDGE_DIR / "state" / "tray-errors.log"
 ICON_SIZE = 64
 ICON_MARGIN = 4
