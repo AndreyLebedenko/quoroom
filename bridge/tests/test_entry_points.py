@@ -7,11 +7,11 @@ import shutil
 import stat
 import subprocess
 import sys
-import tempfile
 import tomllib
 import unittest
 from pathlib import Path
 
+from tests.canonical_temp import temporary_root
 from tests.installer_fakes import SH, posix_path
 from sessionchat.installer.main import CANCELLED, DONE, FAILED, HUMAN, USAGE
 
@@ -104,9 +104,7 @@ def shell() -> str | None:
 
 class EntryPointCase(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.tmp = Path(temporary.name)
+        self.tmp = temporary_root(self)
 
     def repo(self, name: str) -> Path:
         root = self.tmp / name
@@ -214,7 +212,13 @@ class EntryPointCase(unittest.TestCase):
             "SystemRoot": os.environ.get("SystemRoot", r"C:\Windows"),
             "PATHEXT": os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD"),
             "PATH": str(empty),
+            "PSModulePath": self.no_modules(),
         }
+
+    def no_modules(self) -> str:
+        directory = self.tmp / "no-modules"
+        directory.mkdir(exist_ok=True)
+        return str(directory)
 
     def arguments_of(self, done: subprocess.CompletedProcess) -> list[str]:
         line = next(row for row in done.stdout.splitlines() if row.startswith("ARGS:"))
@@ -393,6 +397,7 @@ class WindowsEntryPointTests(EntryPointCase):
             "SystemRoot": os.environ.get("SystemRoot", r"C:\Windows"),
             "PATHEXT": os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD"),
             "PATH": str(launcher),
+            "PSModulePath": self.no_modules(),
             "STUB_EXIT": str(DONE),
         }
 

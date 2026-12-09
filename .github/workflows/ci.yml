@@ -40,7 +40,7 @@ jobs:
           "$VENV_BIN/python" -m pip install -r requirements.txt -r requirements-dev.txt
 
       - name: unittest
-        run: '"$VENV_BIN/python" -m unittest discover -s tests -t .'
+        run: '"$VENV_BIN/python" -m unittest discover -v -s tests -t .'
 
       - name: node --test
         run: node --test tests/plugin/agentschat.test.mjs

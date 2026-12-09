@@ -4,7 +4,6 @@ import io
 import json
 import os
 import shutil
-import tempfile
 import unittest
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -25,6 +24,7 @@ from sessionchat.installer.steps import (
     State,
     Step,
 )
+from tests.canonical_temp import temporary_root
 
 SH = shutil.which("sh")
 
@@ -186,9 +186,7 @@ def recorded(home: Path, filename: str, entries: Sequence[tuple[str, str]]) -> P
 
 class InstallerTestCase(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.home = Path(temporary.name)
+        self.home = temporary_root(self)
         self.log: list[str] = []
 
     def record(self, role: str) -> Path:
