@@ -7,11 +7,11 @@ import shutil
 import stat
 import subprocess
 import sys
-import tempfile
 import tomllib
 import unittest
 from pathlib import Path
 
+from tests.canonical_temp import temporary_root
 from tests.installer_fakes import SH, posix_path
 from sessionchat.installer.main import CANCELLED, DONE, FAILED, HUMAN, USAGE
 
@@ -104,9 +104,7 @@ def shell() -> str | None:
 
 class EntryPointCase(unittest.TestCase):
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
-        self.addCleanup(temporary.cleanup)
-        self.tmp = Path(temporary.name)
+        self.tmp = temporary_root(self)
 
     def repo(self, name: str) -> Path:
         root = self.tmp / name
