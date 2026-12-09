@@ -104,13 +104,13 @@ class WaitEndingsTests(MessagingCase):
     LOST = {
         "ru": (
             "=== AGENTSCHAT: связь с брокером потеряна ===\n"
-            f"Брокер {BROKER_URL} недоступен уже 9с: boom\n"
+            f"Брокер {BROKER_URL} недоступен уже 9с: ConnectionError\n"
             "Listener завершился, чтобы не изображать работу вслепую.\n"
             "Проверь, запущен ли брокер, и подними listener заново.\n"
         ),
         "en": (
             "=== AGENTSCHAT: broker connection lost ===\n"
-            f"The broker {BROKER_URL} has been unreachable for 9s: boom\n"
+            f"The broker {BROKER_URL} has been unreachable for 9s: ConnectionError\n"
             "The listener exited instead of pretending to work blind.\n"
             "Check whether the broker is running and start the listener again.\n"
         ),
@@ -232,8 +232,8 @@ class InboxTests(MessagingCase):
         "en": "AGENTSCHAT: no new messages.\n",
     }
     UNREACHABLE = {
-        "ru": "AGENTSCHAT: брокер недоступен: down\n",
-        "en": "AGENTSCHAT: The broker is unreachable: down\n",
+        "ru": "AGENTSCHAT: брокер недоступен: ConnectionError\n",
+        "en": "AGENTSCHAT: The broker is unreachable: ConnectionError\n",
     }
 
     def test_pending_messages_are_listed_under_a_header_in_the_room_language(self):
@@ -410,8 +410,8 @@ class SayTests(MessagingCase):
 
     def test_an_unreachable_broker_is_reported_in_the_remembered_language(self):
         expected = {
-            "ru": "AGENTSCHAT: брокер недоступен: down\n",
-            "en": "AGENTSCHAT: The broker is unreachable: down\n",
+            "ru": "AGENTSCHAT: брокер недоступен: ConnectionError\n",
+            "en": "AGENTSCHAT: The broker is unreachable: ConnectionError\n",
         }
         for language in LANGUAGES:
             self.start_language(language)
@@ -491,8 +491,8 @@ class AskTests(MessagingCase):
         "listener.\n",
     }
     INTERRUPTED = {
-        "ru": "AGENTSCHAT: ожидание ответа прервано: down\n",
-        "en": "AGENTSCHAT: waiting for the answer was interrupted: down\n",
+        "ru": "AGENTSCHAT: ожидание ответа прервано: ConnectionError\n",
+        "en": "AGENTSCHAT: waiting for the answer was interrupted: ConnectionError\n",
     }
     SENT = SayTests.SENT
 

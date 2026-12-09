@@ -2,7 +2,7 @@
 
 **Detected:** 2026-10-06.
 **Candidate commit:** 9744e12 with the local broker access-log fix.
-**Status:** Open; separate from the broker access-log prerequisite.
+**Status:** Fixed on branch `fix/client-error-token-leak` (2026-12-09): every network failure of the client shows only the error class. Related open reports: `client-prints-unparsed-broker-body.md`, `plugin-logs-token-on-malformed-broker-url.md`.
 
 ## Symptoms and evidence
 

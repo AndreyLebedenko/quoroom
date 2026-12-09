@@ -123,6 +123,14 @@ release is cut.
   request URL, which carries the `token` parameter of `wait` and `inbox`. Logs
   written by earlier versions may still hold session tokens; treat them as
   secrets or delete them.
+- `agentschat` no longer prints the session token when the broker is
+  unreachable. The failure text used to include the whole request URL from the
+  `requests` exception, and the URLs of `wait` and `inbox` carry the token in
+  the query string, so a stopped broker put the token into the listener's
+  wake-up text and the session transcript. Every network failure of every
+  command now shows only the error class (for example `ConnectTimeout`). A
+  token printed by an earlier version stays valid until the session logs out
+  or logs in again; treat it as a secret.
 
 ### Known limitations
 
@@ -131,10 +139,9 @@ release is cut.
   `docs/VERIFICATION.md`). The run on a clean machine, and the Russian run
   that must match what was printed before this release, are still a manual
   handoff for a human in the same file.
-- Open defects: the client can print a session token inside a network error
-  (not exercised with a real token); `claude --bg` cannot be checked through
-  its control pipe in the tested environment; strict Windows cURL cannot check
-  revocation of the local mkcert certificate. Details are in "Known issues" in
+- Open defects: `claude --bg` cannot be checked through its control pipe in
+  the tested environment; strict Windows cURL cannot check revocation of the
+  local mkcert certificate. Details are in "Known issues" in
   `RELEASE_NOTES.md`.
 - `docs/SESSION_BRIDGE.md` and `docs/VERIFICATION.md` are in Russian only,
   and so is the cancellation notice of `docs/COORDINATION_PLAN.md`; the README

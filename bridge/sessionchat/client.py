@@ -91,6 +91,10 @@ def speak(key: str, **params: object) -> str:
     return CATALOGUE.text(ROOM_LANGUAGE.current(STORE), key, **params)
 
 
+def network_failure(error: requests.RequestException) -> str:
+    return type(error).__name__
+
+
 def learn_language(answer: object) -> None:
     if isinstance(answer, dict):
         ROOM_LANGUAGE.learn(STORE, answer.get("language"))
@@ -156,7 +160,7 @@ def do_login(args: argparse.Namespace) -> None:
         fail_with_result(
             "login",
             BROKER_UNREACHABLE,
-            speak("login_broker_unreachable", url=base(), error=error),
+            speak("login_broker_unreachable", url=base(), error=network_failure(error)),
             agent=args.agent,
         )
     if response.status_code != 200:
@@ -230,7 +234,7 @@ def do_logout(args: argparse.Namespace) -> None:
         fail_with_result(
             "logout",
             BROKER_UNREACHABLE,
-            speak("logout_broker_unreachable", error=error),
+            speak("logout_broker_unreachable", error=network_failure(error)),
             agent=args.agent,
         )
     if response.status_code != 200:
@@ -298,7 +302,7 @@ def do_wait(args: argparse.Namespace) -> None:
                                 "wait_broker_lost_unreachable",
                                 url=base(),
                                 seconds=int(now - deaf_since),
-                                error=error,
+                                error=network_failure(error),
                             ),
                             speak("wait_broker_lost_exited"),
                             speak("wait_broker_lost_restart"),
@@ -338,7 +342,7 @@ def do_inbox(args: argparse.Namespace) -> None:
             timeout=30,
         )
     except requests.RequestException as error:
-        fail(speak("inbox_broker_unreachable", error=error))
+        fail(speak("inbox_broker_unreachable", error=network_failure(error)))
     if response.status_code != 200:
         fail(explain(response))
     answer = response.json()
@@ -391,7 +395,7 @@ def deliver(command: str, args: argparse.Namespace) -> dict:
         fail_with_result(
             command,
             BROKER_UNREACHABLE,
-            speak("say_broker_unreachable", error=error),
+            speak("say_broker_unreachable", error=network_failure(error)),
             agent=args.agent,
         )
     if response.status_code != 200:
@@ -425,6 +429,12 @@ def wait_failure_code(error: Exception) -> str:
     return BROKER_REFUSED
 
 
+def interruption(error: Exception) -> str:
+    if isinstance(error, requests.RequestException):
+        return network_failure(error)
+    return str(error)
+
+
 def do_say(args: argparse.Namespace) -> None:
     data = deliver("say", args)
     report("say", True, agent=args.agent, **delivered_fields(data))
@@ -441,7 +451,7 @@ def do_ask(args: argparse.Namespace) -> None:
             fail_with_result(
                 "ask",
                 wait_failure_code(error),
-                speak("ask_interrupted", error=error),
+                speak("ask_interrupted", error=interruption(error)),
                 **fields,
             )
         if rendered is not None:
@@ -488,7 +498,9 @@ def do_status(args: argparse.Namespace) -> None:
         fail_with_result(
             "status",
             BROKER_UNREACHABLE,
-            speak("status_broker_unreachable", url=base(), error=error),
+            speak(
+                "status_broker_unreachable", url=base(), error=network_failure(error)
+            ),
         )
     answer = status_answer(response)
     sessions = status_sessions(answer)
