@@ -62,10 +62,6 @@ ALLOWLIST = (
         "contributor file; its Russian comments are out of scope of the story",
     ),
     Allowed(
-        "bridge/requirements.txt",
-        "contributor file; its Russian comments are out of scope of the story",
-    ),
-    Allowed(
         "tools/linux-container/run.sh",
         "Cyrillic is the fixture: the copy path carries spaces and Cyrillic so"
         " that a path a ru-locale user has is proved to cross the Windows to"
