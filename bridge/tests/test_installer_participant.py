@@ -1242,7 +1242,12 @@ class ReportTests(ParticipantCase):
 
     def test_a_windows_executable_on_path_answers_through_pathext(self):
         (self.home / "elsewhere").mkdir()
-        (self.home / "elsewhere" / "agentschat.exe").write_text("x", encoding="utf-8")
+        extension = next(
+            item for item in self.env["PATHEXT"].split(";") if item.lower() == ".exe"
+        )
+        (self.home / "elsewhere" / f"agentschat{extension}").write_text(
+            "x", encoding="utf-8"
+        )
         self.env["PATH"] = str(self.home / "elsewhere")
         code, given = self.install(platform="windows")
         self.assertEqual(code, DONE)

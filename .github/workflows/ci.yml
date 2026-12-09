@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    name: suite (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    defaults:
+      run:
+        shell: bash
+        working-directory: bridge
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.11"
+
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: "24"
+
+      - name: Create the virtualenv and install dependencies
+        run: |
+          python -m venv .venv
+          if [ -d .venv/Scripts ]; then VENV_BIN=.venv/Scripts; else VENV_BIN=.venv/bin; fi
+          echo "VENV_BIN=$VENV_BIN" >> "$GITHUB_ENV"
+          "$VENV_BIN/python" -m pip install -r requirements.txt -r requirements-dev.txt
+
+      - name: unittest
+        run: '"$VENV_BIN/python" -m unittest discover -s tests -t .'
+
+      - name: node --test
+        run: node --test tests/plugin/agentschat.test.mjs
+
+      - name: ruff check
+        run: '"$VENV_BIN/ruff" check'
+
+      - name: ruff format --check
+        run: '"$VENV_BIN/ruff" format --check'
