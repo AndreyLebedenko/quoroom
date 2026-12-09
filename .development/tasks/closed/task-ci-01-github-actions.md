@@ -1,6 +1,10 @@
 # Task ci-01: GitHub Actions for the automated suite
 
-**Status:** In progress.
+**Status:** Completed (2026-12-09). Green on GitHub on both runners: CI run
+48391246552 (PR #5), Windows 2239 tests in 148 s, Ubuntu 2239 tests in 44 s.
+The first Windows runs failed on defects the runner exposed (a non-ASCII
+`requirements.txt`, locale-encoded child pipes, 8.3 TEMP paths in tests,
+PowerShell tests reaching real ports); each has a closed bug report.
 **Story:** none; a single card (owner decision, 2026-12-09: CI on Windows and
 Ubuntu).
 
@@ -53,10 +57,10 @@ assumes Windows, or a real Linux defect) and stop; the owner decides.
 
 ## Acceptance criteria
 
-- [ ] `.github/workflows/ci.yml` exists and is valid YAML with the matrix,
+- [x] `.github/workflows/ci.yml` exists and is valid YAML with the matrix,
       steps and permissions above.
-- [ ] The suite passes locally on Windows and in the Linux container with
+- [x] The suite passes locally on Windows and in the Linux container with
       the workflow's exact commands, or the Linux failures are reported.
-- [ ] The README lines are in both READMEs.
-- [ ] Green on GitHub after the owner allows a push (manual handoff: the
+- [x] The README lines are in both READMEs.
+- [x] Green on GitHub after the owner allows a push (manual handoff: the
       lead pushes only with the owner's word).
