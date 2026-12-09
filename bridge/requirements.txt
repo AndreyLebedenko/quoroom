@@ -1,8 +1,8 @@
 matrix-nio>=0.24.0
 PyYAML>=6.0
-# Брокер поднимает свой HTTP-сервер на aiohttp. Он же приходит зависимостью
-# matrix-nio, но мы импортируем его напрямую, поэтому объявляем явно.
+# The broker runs its own HTTP server on aiohttp. matrix-nio also pulls it in,
+# but we import it directly, so it is declared explicitly.
 aiohttp>=3.9.0
-# Клиентом agentschat пользуются сами сессии: requests, а не aiohttp, потому
-# что там нужен обычный синхронный вызов из командной строки.
+# Sessions run the agentschat client from the command line: requests, not aiohttp,
+# because that needs a plain synchronous call.
 requests>=2.31.0
