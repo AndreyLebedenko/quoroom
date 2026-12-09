@@ -1,6 +1,8 @@
 # Story: start the tray from the Start menu
 
-**Status:** Accepted by the owner (2026-12-08). Q1-Q4 decided.
+**Status:** Completed 2026-12-09, merged to `master`. Tasks 07 and 09 done; task 08
+not needed (the Processes tab already shows "Quoroom"). The live check of
+task 07 was accepted by the owner as a whole, without notes per item.
 
 ## User-facing goal
 
@@ -140,41 +142,46 @@ state colours - without redrawing the logo. This story uses it as is.
 1. `task-tray-07-start-menu-shortcut.md` - the shortcut, its install and
    remove commands (Q1), the "already running" notification (Q2), READMEs,
    manual handoff.
-2. `task-tray-08-process-icon.md` - the Quoroom icon on the tray's window
-   so Task Manager's Processes tab shows it (Q4); a live check first; the
-   Startup apps limitation in `docs/VERIFICATION.md` and the READMEs.
-   Independent of task 07.
+2. `task-tray-08-process-icon.md` - not needed, no card written (owner,
+   2026-12-08: "do not fix what is not broken"). With task 07 in place the
+   Processes tab already shows the running tray as its own row "Quoroom"
+   with the Quoroom icon, apart from the Jarvis and other Python rows
+   (`docs/VERIFICATION.md`, 2026-12-08). Why Windows shows it so was not
+   investigated. The README hint on which Startup apps entry is Quoroom's,
+   planned here, moves to task 09.
 3. `task-tray-09-drop-start-tray-bat.md` - after task 07 passes its live
    check: remove `bridge/start_tray.bat`, its test, and the README and
-   handoff lines that mention it (Q3).
+   handoff lines that mention it (Q3); the READMEs tell which Startup apps
+   entry is Quoroom's (moved from task 08).
 
 ## Acceptance criteria
 
-- [ ] After the install command, Start menu search for "Quoroom" finds an
+- [x] After the install command, Start menu search for "Quoroom" finds an
       entry named "Quoroom" with the Quoroom icon, and Enter starts the tray
       (scenarios 1, 2).
-- [ ] The entry can be pinned to Start and to the taskbar and starts the
+- [x] The entry can be pinned to Start and to the taskbar and starts the
       tray from there (scenario 4).
-- [ ] Starting it while the tray runs shows "Quoroom is already running"
+- [x] Starting it while the tray runs shows "Quoroom is already running"
       and leaves the running tray alone (scenario 3).
-- [ ] With autostart Disabled in Startup apps, the Start menu still starts
+- [x] With autostart Disabled in Startup apps, the Start menu still starts
       the tray, and `--install-autostart` again leaves the entry Disabled -
       or, if Windows resets it, the command says so (scenario 6).
-- [ ] The autostart shortcut keeps the file name `Quoroom Tray.lnk`, pinned
+- [x] The autostart shortcut keeps the file name `Quoroom Tray.lnk`, pinned
       by a test.
-- [ ] `bridge/start_tray.bat` is gone only after the criteria above passed
+- [x] `bridge/start_tray.bat` is gone only after the criteria above passed
       live (task 09).
-- [ ] On Task Manager's Processes tab the running tray shows the Quoroom
+- [x] On Task Manager's Processes tab the running tray shows the Quoroom
       icon, distinct from another venv Python process such as Jarvis
-      (task 08, screenshot in the handoff).
-- [ ] The Startup apps limitation is recorded in `docs/VERIFICATION.md`,
-      and the READMEs tell which Startup entry is Quoroom's (task 08).
-- [ ] The Start menu and autostart shortcuts point at the same interpreter,
+      (observed without task 08 on 2026-12-08, owner's screenshot; task 08
+      dropped).
+- [x] The Startup apps limitation is recorded in `docs/VERIFICATION.md`,
+      and the READMEs tell which Startup entry is Quoroom's (task 09).
+- [x] The Start menu and autostart shortcuts point at the same interpreter,
       arguments and working directory - pinned by a test, so one cannot drift
       from the other.
-- [ ] Install refuses when the interpreter is missing; remove deletes the
+- [x] Install refuses when the interpreter is missing; remove deletes the
       shortcut and reports when there was none (scenario 5).
-- [ ] READMEs stay in step.
-- [ ] `unittest`, `ruff check`, `ruff format --check` green; the manual
+- [x] READMEs stay in step.
+- [x] `unittest`, `ruff check`, `ruff format --check` green; the manual
       handoff covers each scenario with a screenshot of the Start menu entry
       and is recorded in `docs/VERIFICATION.md` once the owner runs it.
