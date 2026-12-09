@@ -1,7 +1,7 @@
 # PowerShell launch tests wait out real timeouts on a machine without the stand
 
 **Detected:** 2026-12-09, commit cb851e8, diagnostic CI run 48377187612.
-**Status:** Open; cause established (2026-12-09), test-only fix on branch `fix/windows-ci-suite`.
+**Status:** Fixed (2026-12-09), verified on CI run 48391246552 (PR #5): Windows suite 2239 tests in 148 s, the slowest test 11.6 s (was 998 s, 121 s).
 
 ## Symptoms
 
