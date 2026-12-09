@@ -85,7 +85,7 @@ and are English in every configuration; they are not catalogued.
 - Local-only contract unchanged: the broker is the only holder of Matrix
   tokens, nothing gets a new path to a token, Federation stays off.
 - No change to the Matrix event format beyond what a task states; no change
-  to the idempotency, queue or ack semantics of the v1.0.0 core.
+  to the idempotency, queue or ack semantics of the pub-sub core (v1.1.0).
 - Out of scope for the whole story: translating source-code comments and
   docstrings (listed under "After the release"), contributor-only files such as
   `.gitignore`, `.gitattributes` and `bridge/requirements.txt` comments,

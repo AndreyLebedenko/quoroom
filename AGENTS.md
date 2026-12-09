@@ -191,7 +191,7 @@
 ## Codex
 
 0. Codex works *on* this project; it is not a participant *in* the room. Room
-   support for it was removed in v1.0.0 because its delivery mode could not
+   support for it was removed in v1.0.0-rc.2 because its delivery mode could not
    acknowledge, and reinstating it is not a task-level decision. An OpenAI-
    backed participant is reached through OpenCode's plugin mode instead.
 1. For Codex-based agents, the Codex approval mechanism is the default path

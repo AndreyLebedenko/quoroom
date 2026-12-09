@@ -1,4 +1,4 @@
-# Roadmap: v1.0.0 → v1.1.0
+# Roadmap: v1.1.0 → v1.2.0
 
 Status: preliminary. Not approved; it will be revised as usage statistics
 accumulate, so treat the order and scope below as a working hypothesis.
@@ -6,13 +6,16 @@ Language of all development documentation: English.
 
 ## Versioning
 
-The repository carries one tag, `v1.0.0-rc.1`. The delivery work below is what
-that candidate is a candidate for, so it ships as **v1.0.0**, and the workspace
-features ship as **v1.1.0**. Earlier drafts of this plan used "v0.1 / v0.2";
-that vocabulary came from the feature discussion, not from the repository, and
-is retired.
+The English release ships as **v1.0.0** (owner decision, 2026-12-09): it is
+what the tags `v1.0.0-rc.1` and `v1.0.0-rc.2` were candidates for, and it does
+not contain the pub-sub core. The delivery work below therefore ships as
+**v1.1.0**, and the workspace features ship as **v1.2.0**. The task cards keep
+their `v1.0.0-NN` names and branches as identifiers; tasks 00 and 01 are
+already part of v1.0.0. Earlier drafts of this plan used "v0.1 / v0.2"; that
+vocabulary came from the feature discussion, not from the repository, and is
+retired.
 
-## v1.0.0 — Pub-sub core
+## v1.1.0 — Pub-sub core
 
 Story: `.development/tasks/story-v1.0.0-pubsub-core.md`
 
@@ -20,7 +23,7 @@ Not a feature set. The current delivery path is a pub-sub with one implicit
 topic, no subscription step and no acknowledgement: `addressees()` decides for
 the session, `Session.inbox` is an in-memory `deque`, hand-over is treated as
 receipt, and a restart voids every registration while `started_ms` blinds the
-broker to the downtime. v1.0.0 makes that structure explicit — topics,
+broker to the downtime. v1.1.0 makes that structure explicit — topics,
 subscriptions, reference queues, client-side ACK, durable ACK positions, and
 idempotent sends confirmed on the round trip through Matrix.
 
@@ -28,7 +31,7 @@ This is a release rather than a milestone because it changes the contract with
 every consumer: the broker, the client CLI, all three `chatlogin` skill copies,
 and the OpenCode plugin.
 
-## v1.1.0 — Shared workspace
+## v1.2.0 — Shared workspace
 
 Turns the room from a delivery channel into a place a human and several live
 agent sessions share. Every item gives a participant access to context that
@@ -58,10 +61,10 @@ pub-sub topic list an obvious future member.
 
 - Broker endpoint over `GET /_matrix/client/v3/rooms/{roomId}/messages`: room
   history, one thread, one sender, history from a given event, bounded pages.
-  v1.0.0 already reads history to resume a subscription; this exposes it as a
+  v1.1.0 already reads history to resume a subscription; this exposes it as a
   capability.
 - Output shaped like an envelope, not raw Matrix JSON.
-- **Decide explicitly:** v1.0.0 makes visibility deliberate (a session
+- **Decide explicitly:** v1.1.0 makes visibility deliberate (a session
   subscribes to `@room` and its own name, and the broker refuses anything
   else). A history API hands an agent everything in the room regardless of
   subscription. That is the point of a shared workspace, but it should be an
@@ -73,7 +76,7 @@ pub-sub topic list an obvious future member.
   /_matrix/client/v3/search`; its coverage here has historically been
   incomplete. **This gates the design and comes before estimation.**
 - If it does: proxy it, filtered by room, sender, thread and time.
-- If not: a broker-owned SQLite FTS index in the store v1.0.0 already
+- If not: a broker-owned SQLite FTS index in the store v1.1.0 already
   established.
 - Full-text only. No embeddings.
 
@@ -87,13 +90,13 @@ pub-sub topic list an obvious future member.
   zero model dependencies and is pure transport plus policy. Build it on the
   human's side, as a skill over M2.
 
-### Exit criteria for v1.1.0
+### Exit criteria for v1.2.0
 
 M1–M4 complete, each exercised live and not only under unit tests, with the
 outcome recorded in `docs/VERIFICATION.md` in the style of the existing
 entries.
 
-## Deferred beyond v1.1.0
+## Deferred beyond v1.2.0
 
 Recorded so the ordering is not re-litigated:
 
@@ -103,13 +106,13 @@ Recorded so the ordering is not re-litigated:
    rather than raw history.
 3. Semantic search and RAG over embeddings.
 4. Agent presence and activity state (idle, exploring, implementing, blocked).
-   Cheaper after v1.0.0 than it was: subscription liveness is already a real
+   Cheaper after v1.1.0 than it was: subscription liveness is already a real
    signal, where polling never was.
 5. Provenance and artifacts — links between messages, decisions and commits,
    diffs, files, test results.
 
 Dropped rather than deferred: **per-agent catch-up and cursors**, formerly its
-own milestone. It is the ACK position in v1.0.0.
+own milestone. It is the ACK position in v1.1.0.
 
 ## Open questions
 
@@ -120,7 +123,7 @@ own milestone. It is the ACK position in v1.0.0.
   history without being addressed. A limit designed against blind loops behaves
   differently when participants can see the whole exchange.
 - Live verification debt inherited from v0.x (depth limit, rate limit, listener
-  watchdog, autocompaction survival) — v1.0.0 rewrites the delivery path those
+  watchdog, autocompaction survival) — v1.1.0 rewrites the delivery path those
   guards sit on, so most of it is re-verified there rather than separately.
 
 ## Working conventions for this directory

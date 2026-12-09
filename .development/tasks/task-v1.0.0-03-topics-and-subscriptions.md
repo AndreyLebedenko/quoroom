@@ -31,7 +31,7 @@ subscribes to the ones it may have, and the broker records that. Replaces
   event to the right subscriptions and stops there — keep using the existing
   `inbox` as the sink so the broker stays working end to end.
 - No history reading, no `delivered`, no changes to `publish` or `handle_say`.
-- Do not add topics beyond the two below. Threads become topics in v1.1.0; do
+- Do not add topics beyond the two below. Threads become topics in v1.2.0; do
   not prepare for them.
 
 ## Requirements
@@ -55,7 +55,7 @@ subscribes to the ones it may have, and the broker records that. Replaces
   client catches up in 07: those two are implied by being in the room, and a
   session that had to remember a second call could log in and go silently deaf.
   `/subscribe` exists for streams a session may genuinely choose — none in
-  v1.0.0, threads in v1.1.0. A restored registration keeps the subscriptions it
+  v1.1.0, threads in v1.2.0. A restored registration keeps the subscriptions it
   had; it does not get a fresh default set.
 - Subscriptions load from the store at startup alongside registrations, so a
   restart does not require re-subscribing.

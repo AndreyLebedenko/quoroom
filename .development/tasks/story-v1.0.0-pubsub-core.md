@@ -1,8 +1,9 @@
-# Story v1.0.0: Pub-sub core
+# Story v1.1.0: Pub-sub core
 
 **Status:** Draft, not started.
-**Roadmap:** `.development/roadmap-v1.0-v1.1.md`
-**Release:** v1.0.0 — the release `v1.0.0-rc.1` is a candidate for. This is not
+**Roadmap:** `.development/roadmap-v1.1-v1.2.md`
+**Release:** v1.1.0 (owner decision, 2026-12-09: the English release took
+v1.0.0; the card names keep `v1.0.0-NN` as identifiers). This is not
 a new feature set; it is the delivery model v0.x was reaching for, done as
 pub-sub instead of as an implicit single-topic queue.
 
@@ -42,7 +43,7 @@ None of these are separate defects. They are one missing structure.
 ## The model
 
 **Topics.** The broker publishes a list of streams a session may subscribe to.
-For v1.0.0 that list is `@room` and the session's **own** name. A session may
+For v1.1.0 that list is `@room` and the session's **own** name. A session may
 not subscribe to another agent's stream, and the broker is responsible for
 that — the client never has the option. This preserves the property
 `addressees()` currently provides by accident, and makes it deliberate.
@@ -51,7 +52,7 @@ that — the client never has the option. This preserves the property
 name: a session has no meaningful choice about those two, and requiring a
 second call only adds a way to go silently deaf. `/topics`, `/subscribe` and
 `/unsubscribe` exist for what a session may genuinely choose — extra streams,
-which in v1.0.0 means none, and in v1.1.0 means threads.
+which in v1.1.0 means none, and in v1.2.0 means threads.
 
 Each subscription gets its own queue, and is **seeded at creation with the
 room's position at that moment**. This is a contract invariant, not a schema
@@ -245,7 +246,7 @@ posture into an authoritative store.
 - No message bodies in the store.
 - No threads, no search, no history *API for agents*. This story reads room
   history only to resume a subscription from its ACK position; exposing history
-  as a capability is v1.1.0.
+  as a capability is v1.2.0.
 - No `delivered` messages published into the room. Acknowledgement traffic in
   the room was rejected once already, on the first live run, and the ban sits
   in `Envelope.render`.
@@ -352,7 +353,7 @@ Two prerequisites run first and are independent of each other:
   direction, and it is a human decision.
 - Stop if resuming from an ACK position turns out to need Matrix APIs
   Continuwuity does not implement. That changes the shape of this story and
-  possibly of v1.1.0's history milestone.
+  possibly of v1.2.0's history milestone.
 - Stop if the ACK contract cannot be carried by both delivery modes (listener,
   plugin) without a mode-specific exception. A per-mode contract would undo the
   point of having one — and task 00 already removed the mode that could not

@@ -44,8 +44,8 @@ for our kit; that is the manual handoff of task 04.
 
 - Client side only. The broker, Docker stack and `config.yaml` stay in the
   Quoroom repository and are not packaged.
-- No change to the client-broker contract. Story v1.0.0 task 07 changes it
-  later and edits the kit in its new location.
+- No change to the client-broker contract. The pub-sub story (v1.1.0), task
+  07, changes it later and edits the kit in its new location.
 - The installer writes only under the target directories it is given and
   never touches a file it did not install, unless told to.
 - Nothing in the automated suite may write to the real home directory.

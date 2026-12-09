@@ -1,7 +1,6 @@
-# Quoroom: English release (release candidate)
+# Quoroom v1.0.0: English release
 
-The version number is not set yet; it is the owner's decision when the release
-is cut. This file says what the release means for someone installing or
+This file says what the release means for someone installing or
 upgrading. The full list of changes is in [CHANGELOG.md](CHANGELOG.md).
 
 ## In short
