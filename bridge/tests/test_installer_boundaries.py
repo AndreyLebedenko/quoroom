@@ -107,7 +107,25 @@ class DescribeTests(unittest.TestCase):
 
 
 def echo_child() -> list[str]:
-    return [sys.executable, "-c", "import sys; sys.stdout.write(sys.stdin.read())"]
+    return [
+        sys.executable,
+        "-c",
+        "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read())",
+    ]
+
+
+def child_writing(stdout: bytes = b"", stderr: bytes = b"") -> list[str]:
+    script = (
+        "import sys\n"
+        f"sys.stdout.buffer.write({stdout!r})\n"
+        f"sys.stderr.buffer.write({stderr!r})\n"
+    )
+    return [sys.executable, "-c", script]
+
+
+def child_reporting_stdin_bytes_as_hex() -> list[str]:
+    script = "import sys; sys.stdout.write(sys.stdin.buffer.read().hex())"
+    return [sys.executable, "-c", script]
 
 
 def stop(pid: int) -> None:
@@ -132,24 +150,75 @@ def alive(pid: int) -> bool:
     return True
 
 
+def on_a_cp1252_machine():
+    return patch("locale.getencoding", return_value="cp1252")
+
+
 class RunCommandTests(unittest.TestCase):
     def run_within(self, seconds: float, *args, **values):
         outcome: list = []
-        worker = threading.Thread(
-            target=lambda: outcome.append(run_command(*args, **values)),
-            daemon=True,
-        )
+        failure: list[BaseException] = []
+
+        def call() -> None:
+            try:
+                outcome.append(run_command(*args, **values))
+            except BaseException as error:
+                failure.append(error)
+
+        worker = threading.Thread(target=call, daemon=True)
         worker.start()
         worker.join(seconds)
         self.assertFalse(
             worker.is_alive(), f"вызов не вернулся за {seconds}с, а потомок ждёт stdin"
         )
+        if failure:
+            self.fail(f"run_command raised {failure[0]!r}")
         return outcome[0]
 
     def test_a_child_receives_what_the_caller_typed(self):
         done = self.run_within(15, echo_child(), stdin="пароль-через-stdin")
         self.assertEqual(done.returncode, 0)
         self.assertEqual(done.stdout, "пароль-через-stdin")
+
+    def test_a_child_receives_the_callers_text_as_utf8_bytes_on_a_cp1252_machine(
+        self,
+    ):
+        with on_a_cp1252_machine():
+            done = run_command(child_reporting_stdin_bytes_as_hex(), stdin="старт")
+        self.assertEqual(done.stdout, "d181d182d0b0d180d182")
+
+    def test_a_child_that_writes_utf8_bytes_is_read_as_utf8_on_a_cp1252_machine(
+        self,
+    ):
+        with on_a_cp1252_machine():
+            done = run_command(
+                child_writing(
+                    stdout="с-out".encode("utf-8"), stderr="с-err".encode("utf-8")
+                )
+            )
+        self.assertEqual((done.stdout, done.stderr), ("с-out", "с-err"))
+
+    def test_a_child_that_writes_invalid_utf8_gets_replacement_characters_not_an_error(
+        self,
+    ):
+        invalid_two_bytes = bytes([0xFF, 0xFE])
+        lone_lead_byte = bytes([0xD1])
+        done = run_command(
+            child_writing(
+                stdout=b"ok " + invalid_two_bytes + b" end", stderr=lone_lead_byte
+            )
+        )
+        replacement = chr(0xFFFD)
+        self.assertEqual(
+            (done.stdout, done.stderr),
+            (f"ok {replacement * 2} end", replacement),
+        )
+
+    def test_the_pipes_are_utf8_with_replacement_whatever_the_machine_code_page(self):
+        with patch("subprocess.run", wraps=subprocess.run) as started:
+            run_command([sys.executable, "-c", "pass"], stdin="text")
+        self.assertEqual(started.call_args.kwargs.get("encoding"), "utf-8")
+        self.assertEqual(started.call_args.kwargs.get("errors"), "replace")
 
     def test_a_child_that_fails_keeps_its_code(self):
         done = run_command([sys.executable, "-c", "raise SystemExit(3)"], stdin=None)
