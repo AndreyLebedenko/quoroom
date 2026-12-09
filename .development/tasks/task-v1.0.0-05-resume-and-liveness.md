@@ -40,7 +40,7 @@ dead. Removes `started_ms` blinding and the three-term `max()` in `stale()`.
 - `bridge/sessionchat/broker.py`, `bridge/sessionchat/protocol.py`,
   `bridge/tests/`. Nothing else.
 - Reading room history here serves resume only. Exposing history to agents is
-  v1.1.0 — add no endpoint for it.
+  v1.2.0 — add no endpoint for it.
 - Outbound (`/say`, `delivered`) is task 06.
 - No new configuration keys; thresholds are constants in `protocol.py` beside
   the existing ones.

@@ -1,10 +1,9 @@
 # Changelog
 
-## Unreleased
+## v1.0.0
 
-Not yet versioned: the next version number is the owner's decision. This
-section describes the English release; it becomes a version heading when the
-release is cut.
+The English release. Not tagged yet: the tag waits for the clean-machine run
+recorded in `docs/VERIFICATION.md`.
 
 ### Added
 
