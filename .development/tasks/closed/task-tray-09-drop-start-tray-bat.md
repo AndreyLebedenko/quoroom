@@ -1,6 +1,8 @@
 # Task: drop start_tray.bat, tell which Startup apps entry is Quoroom's
 
-Status: Open
+Status: Completed 2026-12-09. Implemented in `a4aa3ef`, reviewed by
+opencode (accept, no findings; coverage checked by mutating the Start menu
+target). No manual handoff.
 Story: story-tray-start-menu.md
 
 ## Summary
@@ -39,13 +41,13 @@ Story: story-tray-start-menu.md
 
 ## Acceptance criteria
 
-- [ ] `bridge/start_tray.bat` and `bridge/tests/test_tray_launcher.py` are
+- [x] `bridge/start_tray.bat` and `bridge/tests/test_tray_launcher.py` are
       gone; `rg start_tray` finds only history (`.development/`, past
       `docs/VERIFICATION.md` entries).
-- [ ] The shared interpreter, arguments and working directory of the
+- [x] The shared interpreter, arguments and working directory of the
       shortcuts stay pinned by existing tests (named in the report).
-- [ ] Both READMEs: no `start_tray.bat`; the Startup apps hint as above;
+- [x] Both READMEs: no `start_tray.bat`; the Startup apps hint as above;
       the two READMEs agree.
-- [ ] `unittest`, `node --test`, `ruff check`, `ruff format --check` green.
+- [x] `unittest`, `node --test`, `ruff check`, `ruff format --check` green.
 
 No manual handoff: nothing here changes what runs.

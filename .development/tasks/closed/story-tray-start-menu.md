@@ -1,6 +1,8 @@
 # Story: start the tray from the Start menu
 
-**Status:** Accepted by the owner (2026-12-08). Q1-Q4 decided.
+**Status:** Completed 2026-12-09, merged to `master`. Tasks 07 and 09 done; task 08
+not needed (the Processes tab already shows "Quoroom"). The live check of
+task 07 was accepted by the owner as a whole, without notes per item.
 
 ## User-facing goal
 
@@ -154,32 +156,32 @@ state colours - without redrawing the logo. This story uses it as is.
 
 ## Acceptance criteria
 
-- [ ] After the install command, Start menu search for "Quoroom" finds an
+- [x] After the install command, Start menu search for "Quoroom" finds an
       entry named "Quoroom" with the Quoroom icon, and Enter starts the tray
       (scenarios 1, 2).
-- [ ] The entry can be pinned to Start and to the taskbar and starts the
+- [x] The entry can be pinned to Start and to the taskbar and starts the
       tray from there (scenario 4).
-- [ ] Starting it while the tray runs shows "Quoroom is already running"
+- [x] Starting it while the tray runs shows "Quoroom is already running"
       and leaves the running tray alone (scenario 3).
-- [ ] With autostart Disabled in Startup apps, the Start menu still starts
+- [x] With autostart Disabled in Startup apps, the Start menu still starts
       the tray, and `--install-autostart` again leaves the entry Disabled -
       or, if Windows resets it, the command says so (scenario 6).
-- [ ] The autostart shortcut keeps the file name `Quoroom Tray.lnk`, pinned
+- [x] The autostart shortcut keeps the file name `Quoroom Tray.lnk`, pinned
       by a test.
-- [ ] `bridge/start_tray.bat` is gone only after the criteria above passed
+- [x] `bridge/start_tray.bat` is gone only after the criteria above passed
       live (task 09).
 - [x] On Task Manager's Processes tab the running tray shows the Quoroom
       icon, distinct from another venv Python process such as Jarvis
       (observed without task 08 on 2026-12-08, owner's screenshot; task 08
       dropped).
-- [ ] The Startup apps limitation is recorded in `docs/VERIFICATION.md`,
+- [x] The Startup apps limitation is recorded in `docs/VERIFICATION.md`,
       and the READMEs tell which Startup entry is Quoroom's (task 09).
-- [ ] The Start menu and autostart shortcuts point at the same interpreter,
+- [x] The Start menu and autostart shortcuts point at the same interpreter,
       arguments and working directory - pinned by a test, so one cannot drift
       from the other.
-- [ ] Install refuses when the interpreter is missing; remove deletes the
+- [x] Install refuses when the interpreter is missing; remove deletes the
       shortcut and reports when there was none (scenario 5).
-- [ ] READMEs stay in step.
-- [ ] `unittest`, `ruff check`, `ruff format --check` green; the manual
+- [x] READMEs stay in step.
+- [x] `unittest`, `ruff check`, `ruff format --check` green; the manual
       handoff covers each scenario with a screenshot of the Start menu entry
       and is recorded in `docs/VERIFICATION.md` once the owner runs it.
