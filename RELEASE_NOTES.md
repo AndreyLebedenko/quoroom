@@ -45,6 +45,13 @@ The broker's HTTP access log used to record the full request URL, including the
 and time only. Logs written by earlier versions may still hold session tokens:
 treat them as secrets or delete them.
 
+The client used to print the whole request URL when the broker was unreachable,
+and the URLs of `wait` and `inbox` carry the token, so a stopped broker put the
+session token into the output of `wait`, `inbox` and `ask`. Network failures of
+every command now show only the error class, for example `ConnectTimeout`. A
+token printed by an earlier version is still valid until that session logs out
+or logs in again: treat such output as a secret.
+
 ## Breaking changes
 
 - `GET /status` answers JSON only (`language` and `sessions`). It used to be a
@@ -122,7 +129,6 @@ All are open and none is fixed in this release. Reports are in
 
 | Issue | Effect | What to do |
 |-------|--------|------------|
-| The client can print a session token inside a network error (`wait`, `inbox`, `ask`) | When the broker is unreachable, the output may contain the token. Shown with a synthetic token; not exercised with a real one. | Do not share the output of a failed `wait`, `inbox` or `ask`. |
 | Windows cURL cannot check revocation of the local mkcert certificate | A strict `curl.exe` request to the local Matrix fails with `CRYPT_E_NO_REVOCATION_CHECK`. | For that local readiness request only, add `--ssl-revoke-best-effort`; other TLS checks stay on. |
 | `claude --bg` cannot be checked through its control pipe | In the tested environment `claude logs` fails with ENOENT after a background launch. The cause is the installed CLI, not Quoroom code. | Open sessions interactively; the live run did. |
 | The plugin does not strip a trailing slash of `AGENTSCHAT_URL` | The OpenCode plugin requests `//wait`; the CLI does not. Read off the source, not seen live. | Write `AGENTSCHAT_URL` without a trailing slash. |

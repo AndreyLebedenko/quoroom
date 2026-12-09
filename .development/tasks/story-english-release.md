@@ -168,7 +168,7 @@ the repository is an owner decision, not recorded here.
 
 Found by the live run on the existing installation (2026-10-06):
 
-- [Client network-error text can expose the session token](../bugreports/client-network-error-exposes-session-token.md).
+- [Client network-error text can expose the session token](../bugreports/closed/client-network-error-exposes-session-token.md).
   `wait`, `inbox` and `ask` print the full `requests` exception, and the URL of
   an authenticated GET carries the token. Shown with a synthetic token only; not
   exercised with a real token or a real outage.

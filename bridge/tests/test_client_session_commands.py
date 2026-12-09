@@ -363,8 +363,8 @@ class LoginRefusalTests(SessionCommandCase):
 
     def test_an_unreachable_broker_is_reported_in_both_languages(self):
         expected = {
-            "en": f"AGENTSCHAT: The broker is unreachable at {BROKER_URL}: down\n",
-            "ru": f"AGENTSCHAT: брокер недоступен на {BROKER_URL}: down\n",
+            "en": f"AGENTSCHAT: The broker is unreachable at {BROKER_URL}: ConnectionError\n",
+            "ru": f"AGENTSCHAT: брокер недоступен на {BROKER_URL}: ConnectionError\n",
         }
         for language in LANGUAGES:
             with self.subTest(language=language):
@@ -454,8 +454,8 @@ class LogoutTests(SessionCommandCase):
 
     def test_an_unreachable_broker_is_reported_in_both_languages(self):
         expected = {
-            "en": "AGENTSCHAT: The broker is unreachable: down\n",
-            "ru": "AGENTSCHAT: брокер недоступен: down\n",
+            "en": "AGENTSCHAT: The broker is unreachable: ConnectionError\n",
+            "ru": "AGENTSCHAT: брокер недоступен: ConnectionError\n",
         }
         for language in LANGUAGES:
             with self.subTest(language=language):
@@ -608,8 +608,8 @@ class StatusTests(SessionCommandCase):
 
     def test_an_unreachable_broker_is_reported_in_both_languages(self):
         expected = {
-            "en": f"AGENTSCHAT: The broker is unreachable at {BROKER_URL}: down\n",
-            "ru": f"AGENTSCHAT: брокер недоступен на {BROKER_URL}: down\n",
+            "en": f"AGENTSCHAT: The broker is unreachable at {BROKER_URL}: ConnectionError\n",
+            "ru": f"AGENTSCHAT: брокер недоступен на {BROKER_URL}: ConnectionError\n",
         }
         for language in LANGUAGES:
             with self.subTest(language=language):
