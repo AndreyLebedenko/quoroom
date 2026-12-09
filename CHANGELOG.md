@@ -50,6 +50,11 @@ recorded in `docs/VERIFICATION.md`.
 - A manual handoff in `docs/VERIFICATION.md` for the clean-machine run in
   English and in Russian.
 - `demo/battleship/` and `tools/linux-container/` are written in English.
+- Continuous integration: a GitHub Actions workflow runs the automated suite
+  (`unittest`, the plugin's `node --test`, `ruff check` and
+  `ruff format --check`) on Windows and Ubuntu for every push to `master` and every pull
+  request. The suite now passes on Linux as well; Windows-only tests are
+  skipped there.
 
 ### Changed
 
@@ -130,6 +135,16 @@ recorded in `docs/VERIFICATION.md`.
   command now shows only the error class (for example `ConnectTimeout`). A
   token printed by an earlier version stays valid until the session logs out
   or logs in again; treat it as a secret.
+- The server installer no longer stops at `pip install` on a Windows whose
+  code page is not UTF-8 (for example an English Windows, cp1252).
+  `bridge/requirements.txt` held Russian comments, and the pip that ships
+  with Python 3.11 reads a requirements file in the code page, so it failed
+  with a `UnicodeDecodeError` before installing anything. The file is now
+  ASCII, and a test keeps every requirements file ASCII.
+- The installer reads and writes the pipes of the programs it starts (such as
+  docker, pip, uv, pipx, pnpm and mkcert) as UTF-8 with replacement, instead
+  of the code page. Output of a child with a character undefined in the code page
+  could stop the installer while reading it.
 
 ### Known limitations
 
