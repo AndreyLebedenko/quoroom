@@ -357,6 +357,9 @@ ruff format --check
 node --test tests/plugin/agentschat.test.mjs
 ```
 
+CI runs the automated suite on Windows and Ubuntu for every push to
+`master` and every pull request.
+
 Anything that needs the
 Docker stack, Element or real CLI sessions is checked by hand; what has been
 verified live is recorded in [docs/VERIFICATION.md](docs/VERIFICATION.md).
