@@ -1,6 +1,10 @@
 # Task: icon of the Startup shortcut and a one-click tray launcher
 
-Status: In Progress
+Status: Completed (closed by the owner, 2026-12-09). The icon and the
+launcher were merged in 6cc5994. `start_tray.bat` was removed later in
+task-tray-09, so handoff item 13 no longer applies. Handoff item 12 (the
+icon Windows shows for the Startup shortcut) has no recorded result in
+`docs/VERIFICATION.md`; the owner closed the card without it.
 Story: story-tray-launcher.md
 
 ## Summary
