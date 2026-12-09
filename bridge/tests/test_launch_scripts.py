@@ -1,7 +1,6 @@
 import os
 import re
 import shutil
-import socket
 import stat
 import subprocess
 import sys
@@ -164,6 +163,22 @@ if ($env:FAKE_DOCKER_ABSENT -or $env:FAKE_DOCKER_NATIVE) { Remove-Item function:
 function Start-Sleep {
     param($Seconds)
     Add-FakeCall "sleep $Seconds"
+}
+function New-Object {
+    [CmdletBinding()]
+    param($TypeName, $ArgumentList)
+    if ($TypeName -ne 'System.Net.Sockets.TcpClient') {
+        return Microsoft.PowerShell.Utility\\New-Object @PSBoundParameters
+    }
+    $openPorts = @('443')
+    if ($null -ne $env:FAKE_OPEN_PORTS) { $openPorts = @($env:FAKE_OPEN_PORTS -split ',') }
+    $client = [pscustomobject]@{}
+    $client | Add-Member -MemberType ScriptMethod -Name Connect -Value {
+        param($address, $port)
+        if ("$port" -notin $openPorts) { throw 'connection refused' }
+    }.GetNewClosure()
+    $client | Add-Member -MemberType ScriptMethod -Name Close -Value { }
+    return $client
 }
 function Get-CimInstance {
     [CmdletBinding()]
@@ -442,9 +457,12 @@ class PowerShellCase(unittest.TestCase):
         if absent:
             empty = self.tmp / "empty"
             empty.mkdir(exist_ok=True)
+            modules = self.tmp / "no-modules"
+            modules.mkdir(exist_ok=True)
             env = {
                 "SystemRoot": os.environ.get("SystemRoot", r"C:\Windows"),
                 "PATH": str(empty),
+                "PSModulePath": str(modules),
                 "FAKE_DOCKER_ABSENT": "1",
             }
         else:
@@ -478,25 +496,15 @@ class StartPowerShellTests(PowerShellCase):
         super().setUp()
         self.russian, self.english = powershell_tables(self.script)
 
-    def hold_the_broker_port(self):
-        holder = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self.addCleanup(holder.close)
-        try:
-            holder.bind(("127.0.0.1", BROKER_PORT))
-            holder.listen(1)
-        except OSError:
-            pass
-
     def refuse(self, name, args):
         shutil.rmtree(self.root, ignore_errors=True)
         self.stand(env_file=name != "no_env", venv=name != "no_venv")
         if name != "no_config":
             self.write_config("language: en\n")
-        if name == "port_busy":
-            self.hold_the_broker_port()
         faults = {
             "docker_down": dict(FAKE_DOCKER_INFO=1),
             "compose_failed": dict(FAKE_DOCKER_UP=1),
+            "port_busy": dict(FAKE_OPEN_PORTS=f"443,{BROKER_PORT}"),
         }.get(name, {})
         return self.run_script(args, absent=name == "docker_missing", **faults)
 
@@ -556,6 +564,24 @@ class StartPowerShellTests(PowerShellCase):
                 self.assertNotIn(table["starting"], said)
                 if lang == "en":
                     self.assertIsNone(CYRILLIC.search(said), said)
+
+    def test_a_matrix_port_that_never_answers_is_a_warning_and_the_start_goes_on(self):
+        for lang, table, label in (
+            ("en", self.english, "WARNING"),
+            ("ru", self.russian, "ПРЕДУПРЕЖДЕНИЕ"),
+        ):
+            with self.subTest(lang=lang):
+                shutil.rmtree(self.root, ignore_errors=True)
+                self.stand()
+                self.write_config("language: en\n")
+                code, said = self.run_script(
+                    ["--lang", lang],
+                    FAKE_OPEN_PORTS="none",
+                    FAKE_PID_FILE=self.root / "bridge" / "state" / "broker.pid",
+                )
+                self.assertEqual(code, 0, said)
+                self.assertIn(f"{label}: {table['port_443']}", said)
+                self.assertIn(table["done"], said)
 
     def docker_desktop_stand(self, installed=True):
         shutil.rmtree(self.root, ignore_errors=True)

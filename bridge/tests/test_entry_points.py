@@ -212,7 +212,13 @@ class EntryPointCase(unittest.TestCase):
             "SystemRoot": os.environ.get("SystemRoot", r"C:\Windows"),
             "PATHEXT": os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD"),
             "PATH": str(empty),
+            "PSModulePath": self.no_modules(),
         }
+
+    def no_modules(self) -> str:
+        directory = self.tmp / "no-modules"
+        directory.mkdir(exist_ok=True)
+        return str(directory)
 
     def arguments_of(self, done: subprocess.CompletedProcess) -> list[str]:
         line = next(row for row in done.stdout.splitlines() if row.startswith("ARGS:"))
@@ -391,6 +397,7 @@ class WindowsEntryPointTests(EntryPointCase):
             "SystemRoot": os.environ.get("SystemRoot", r"C:\Windows"),
             "PATHEXT": os.environ.get("PATHEXT", ".COM;.EXE;.BAT;.CMD"),
             "PATH": str(launcher),
+            "PSModulePath": self.no_modules(),
             "STUB_EXIT": str(DONE),
         }
 
