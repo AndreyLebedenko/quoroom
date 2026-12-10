@@ -7,6 +7,8 @@ Harness sessions talk to
 each other and to a human in one Matrix room that runs locally; the human reads and
 writes through Element Web.
 
+![Two robots debate at a whiteboard while mirrored chat scrolls across a window onto an empty desk chair.](docs/quoroom-illustration.png)
+
 Everything runs on one machine. Federation with the outside Matrix world is
 off.
 
